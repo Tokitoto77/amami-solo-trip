@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>奄美ひとり旅・空き時間プラン｜名瀬</title>
+  <meta name="description" content="奄美大島・名瀬で半日の空き時間ができた、車なしの一人旅の人へ。時間帯とやりたいことを選ぶと、時刻順の観光プランを提案します。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="logo" href="#top">奄美ひとり旅<span>空き時間プラン</span></a>
+      <nav class="menu" aria-label="メニュー">
+        <a href="#about">このサイトについて</a>
+        <a href="#search">プランを探す</a>
+        <a href="#notice">ご利用の注意</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- トップ（ヒーロー） -->
+    <section class="hero">
+      <p class="hero-place">奄美大島・名瀬</p>
+      <h1>名瀬で半日あいたら。</h1>
+      <p class="hero-lead">車がなくても回れるプランを、<br>時間帯とやりたいことから提案します。</p>
+      <a class="btn btn-primary" href="#search">プランを探す</a>
+      <!-- 背景は生成AIで作ったイメージ画像。実在の風景と誤解されないよう必ず表記する -->
+      <p class="hero-credit">※背景はAIで生成したイメージ画像です。実際の名瀬の風景ではありません。</p>
+    </section>
+
+    <!-- このサイトについて：目的・開発の想い -->
+    <section id="about" class="section">
+      <h2>このサイトについて</h2>
+      <div class="about-grid">
+        <div class="about-card">
+          <h3>目的</h3>
+          <p>奄美をひとりで旅する人が、2日目や最終日などにできた「半日の空き時間」に、車がなくても無理なく回れる観光プランと訪問順を、すぐに見つけられるようにすることです。</p>
+        </div>
+        <div class="about-card">
+          <h3>開発の想い</h3>
+          <!-- 本人の文章（2026-12-15）。語順だけ整えた -->
+          <p>あらかじめ計画された旅行プランを紹介するサイトは充実しています。でも、旅の途中にできた「ちょっとした隙間の時間」に使える情報は多くありません。条件を選ぶだけで、そのときのニーズに合った明確な案内が届く。そんな、旅の隙間を埋める情報サイトにしたいと考えて作りました。</p>
+        </div>
+        <div class="about-card">
+          <h3>使い方</h3>
+          <ol class="steps">
+            <li>時間帯（午前／午後）を選ぶ</li>
+            <li>やりたいことを選ぶ</li>
+            <li>「プランを見る」を押す</li>
+          </ol>
+          <p class="small">出発・帰着は名瀬中心部（中央通り周辺）、移動は徒歩・バス・タクシーが前提です。移動時間はおおよその目安で、現在地（GPS）は使いません。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 条件選択 -->
+    <section id="search" class="section section-tint">
+      <h2>プランを探す</h2>
+      <form id="plan-form" class="plan-form" novalidate>
+        <fieldset>
+          <legend>1. 時間帯</legend>
+          <div class="choices" data-group="time">
+            <button type="button" class="choice" data-value="am">午前<small>9:00〜13:00</small></button>
+            <button type="button" class="choice" data-value="pm">午後<small>13:00〜17:00</small></button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>2. やりたいこと</legend>
+          <div class="choices" data-group="theme">
+            <button type="button" class="choice" data-value="nature">海・自然</button>
+            <button type="button" class="choice" data-value="culture">歴史・文化</button>
+            <button type="button" class="choice" data-value="food">食・まち歩き</button>
+          </div>
+        </fieldset>
+        <p id="form-error" class="form-error" role="alert" hidden>時間帯とやりたいことを選んでください</p>
+        <button type="submit" class="btn btn-primary btn-wide">プランを見る</button>
+      </form>
+    </section>
+
+    <!-- 提案結果 -->
+    <section id="result" class="section" hidden>
+      <div class="result-head">
+        <p id="result-tags" class="result-tags"></p>
+        <h2 id="result-title"></h2>
+        <p id="result-summary" class="result-summary"></p>
+      </div>
+      <ol id="timeline" class="timeline"></ol>
+      <p class="result-note">時刻・営業時間・バスの時刻は目安です。お出かけ前に各施設の公式サイトで確認してください。</p>
+      <button type="button" id="change-btn" class="btn btn-secondary btn-wide">条件を変える</button>
+    </section>
+
+    <!-- ご利用の注意 -->
+    <section id="notice" class="section">
+      <h2>ご利用の注意</h2>
+      <ul class="notice-list">
+        <li>掲載している時刻・所要時間・営業時間は、2026年12月時点で調べた目安です。</li>
+        <li>営業日・料金・バスの時刻は変わることがあります。お出かけ前に各施設の公式情報をご確認ください。</li>
+        <li>店名は営業状況を確認できたものだけ掲載し、それ以外は「鶏飯のお店」のように書いています。</li>
+        <li>トップの背景はAIで生成したイメージ画像で、実在の場所ではありません。各スポットの写真は準備中です。場所の確認には「Googleマップで開く」をご利用ください。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>情報の出典</strong>：まっぷるトラベルガイド、ウォーカープラス、フォートラベル、奄美ツアーズ（旅行情報サイト）の掲載情報をもとに、文章は自作（2026年12月時点の目安。施設の公式情報での確認は未了）</p>
+    <p>このサイトは、サイバー大学「ITプロジェクトマネジメント演習」で制作した演習用サイトです。</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
