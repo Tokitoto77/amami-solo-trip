@@ -60,12 +60,16 @@ const SPOTS = {
   }
 };
 
-/* ---------- 2. プラン ----------
-   キーは「時間帯-やりたいこと」。
+/* ---------- 2. プラン（登録済みモデルプラン） ----------
+   start/end : 開始・終了の時刻（時）
+   from/to   : 出発地／最後に着く場所（center=名瀬中心部, yanigo=屋仁川通り）
+   mode      : 必要な移動手段（0=徒歩のみで可, 1=路線バスが必要, 2=タクシーが必要）
+   theme     : 体験の種類（nature / culture / food）
    steps の各行：time=時刻, spot=SPOTSのキー, doing=過ごし方, move=次への移動（最後は帰着など）
 */
 const PLANS = {
   "am-nature": {
+    start: 9, end: 13, from: "center", to: "center", mode: 1, theme: "nature",
     title: "午前の海さんぽ ― 海洋展示館と大浜の海",
     summary: "約4時間｜バス＋徒歩",
     steps: [
@@ -75,6 +79,7 @@ const PLANS = {
     ]
   },
   "am-culture": {
+    start: 9, end: 13, from: "center", to: "center", mode: 0, theme: "culture",
     title: "午前の島学び ― 博物館からまち歩きへ",
     summary: "約4時間｜徒歩＋タクシー",
     steps: [
@@ -84,6 +89,7 @@ const PLANS = {
     ]
   },
   "am-food": {
+    start: 9, end: 13, from: "center", to: "center", mode: 0, theme: "food",
     title: "午前の味めぐり ― 市場と鶏飯",
     summary: "約3時間半｜徒歩のみ",
     steps: [
@@ -94,6 +100,7 @@ const PLANS = {
     ]
   },
   "pm-nature": {
+    start: 13, end: 17, from: "center", to: "center", mode: 1, theme: "nature",
     title: "午後の海と夕景 ― 海洋展示館からおがみ山へ",
     summary: "約4時間｜バス＋徒歩",
     steps: [
@@ -103,6 +110,7 @@ const PLANS = {
     ]
   },
   "pm-culture": {
+    start: 13, end: 17, from: "center", to: "center", mode: 0, theme: "culture",
     title: "午後の島学び ― 博物館から街を見渡す",
     summary: "約4時間｜徒歩＋タクシー",
     steps: [
@@ -112,6 +120,7 @@ const PLANS = {
     ]
   },
   "pm-food": {
+    start: 13, end: 17, from: "center", to: "yanigo", mode: 0, theme: "food",
     title: "午後の味めぐり ― 鶏飯から屋仁川通りへ",
     summary: "約4時間｜徒歩のみ",
     steps: [
@@ -125,49 +134,116 @@ const PLANS = {
 };
 
 const LABELS = {
-  time:  { am: "午前", pm: "午後" },
-  theme: { nature: "海・自然", culture: "歴史・文化", food: "食・まち歩き" }
+  theme: { nature: "海・自然", culture: "歴史・文化", food: "食・まち歩き" },
+  mode: ["徒歩のみ", "徒歩＋路線バス", "徒歩＋路線バス＋タクシー"],
+  to: { center: "名瀬中心部", yanigo: "屋仁川通り", any: "どこでもよい" }
 };
 
 /* =========================================================
    ここから下は画面の動き（ふだんは触らなくてよい）
    ========================================================= */
-const selected = { time: null, theme: null };
+let theme = null;
 
 const form = document.getElementById("plan-form");
 const errorBox = document.getElementById("form-error");
 const searchSec = document.getElementById("search");
 const resultSec = document.getElementById("result");
+const $ = (id) => document.getElementById(id);
 
-// 選択ボタン（各グループで1つだけ選べる）
-document.querySelectorAll(".choices").forEach((group) => {
-  const key = group.dataset.group;
-  group.querySelectorAll(".choice").forEach((btn) => {
-    btn.setAttribute("aria-pressed", "false");
-    btn.addEventListener("click", () => {
-      group.querySelectorAll(".choice").forEach((b) => b.setAttribute("aria-pressed", "false"));
-      btn.setAttribute("aria-pressed", "true");
-      selected[key] = btn.dataset.value;
-      if (selected.time && selected.theme) errorBox.hidden = true;
-    });
+// 体験の選択ボタン（1つだけ選べる）
+document.querySelectorAll('.choices[data-group="theme"] .choice').forEach((btn, _, all) => {
+  btn.setAttribute("aria-pressed", "false");
+  btn.addEventListener("click", () => {
+    all.forEach((b) => b.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", "true");
+    theme = btn.dataset.value;
   });
 });
 
-// 「プランを見る」
+// 入力値の検証（仕様書：入力値の検証）
+function readInput() {
+  const v = {
+    start: $("start-time").value === "" ? null : Number($("start-time").value),
+    end: $("end-time").value === "" ? null : Number($("end-time").value),
+    from: $("from").value || null,
+    to: $("to").value || null,
+    mode: $("mode").value === "" ? null : Number($("mode").value),
+    theme
+  };
+  const missing = [];
+  if (v.start === null || v.end === null) missing.push("開始・終了時刻");
+  if (!v.from) missing.push("出発地");
+  if (!v.to) missing.push("最後に到着したい場所");
+  if (v.mode === null) missing.push("移動手段");
+  if (!v.theme) missing.push("希望する体験");
+  if (missing.length) return { error: `${missing.join("・")}を選んでください` };
+  if (v.end <= v.start) return { error: "終了時刻は開始時刻より後にしてください" };
+  return { value: v };
+}
+
+// 登録済みモデルプランから、条件に合うものを探す
+function findPlans(v) {
+  const reasons = new Set();
+  const hits = Object.values(PLANS).filter((p) => {
+    let ok = true;
+    if (p.theme !== v.theme) ok = false;
+    if (v.from !== p.from) { reasons.add("from"); ok = false; }
+    if (v.start > p.start || v.end < p.end) { if (p.theme === v.theme) reasons.add("time"); ok = false; }
+    if (v.to !== "any" && v.to !== p.to) { if (p.theme === v.theme) reasons.add("to"); ok = false; }
+    if (v.mode < p.mode) { if (p.theme === v.theme) reasons.add("mode"); ok = false; }
+    return ok;
+  });
+  return { hits, reasons };
+}
+
+// 条件に合うプランがないときの「条件変更の案内」（仕様書 機能②）
+const ADVICE = {
+  from: "出発地：今は「名瀬中心部」発のプランだけを用意しています。中心部に着いてからご利用ください。",
+  time: "時間：プランは約4時間です。9:00〜13:00 か 13:00〜17:00 を含むように、開始・終了時刻を広げてください。",
+  to: "最後に到着したい場所：「どこでもよい」にすると見つかる場合があります。",
+  mode: "移動手段：「海・自然」のプランは路線バスを使います。「徒歩＋路線バス」以上を選んでください。"
+};
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
-  // 入力チェック：どちらかが未選択ならエラー案内
-  if (!selected.time || !selected.theme) {
+  const r = readInput();
+  if (r.error) {
+    errorBox.textContent = r.error;
     errorBox.hidden = false;
     return;
   }
-  const plan = PLANS[`${selected.time}-${selected.theme}`];
-  if (!plan) return;
-  showPlan(plan);
+  errorBox.hidden = true;
+  const v = r.value;
+  const { hits, reasons } = findPlans(v);
+
+  $("result-tags").textContent =
+    `${v.start}:00〜${v.end}:00 × ${LABELS.theme[v.theme]} × ${LABELS.mode[v.mode]} × 着：${LABELS.to[v.to]}`;
+  const noPlan = $("no-plan");
+  const plansBox = $("plans");
+  plansBox.innerHTML = "";
+
+  if (hits.length === 0) {
+    $("result-summary").textContent = "条件に合うプランが見つかりませんでした。";
+    noPlan.innerHTML = "<p><strong>次の条件を変えてみてください</strong></p>";
+    const ul = document.createElement("ul");
+    (reasons.size ? [...reasons] : ["time"]).forEach((k) => {
+      const li = document.createElement("li");
+      li.textContent = ADVICE[k];
+      ul.append(li);
+    });
+    noPlan.append(ul);
+    noPlan.hidden = false;
+  } else {
+    noPlan.hidden = true;
+    $("result-summary").textContent = `条件に合うプランが ${hits.length} 件あります。`;
+    hits.forEach((plan) => plansBox.append(renderPlan(plan)));
+  }
+  resultSec.hidden = false;
+  resultSec.scrollIntoView({ behavior: "smooth" });
 });
 
 // 「条件を変える」
-document.getElementById("change-btn").addEventListener("click", () => {
+$("change-btn").addEventListener("click", () => {
   resultSec.hidden = true;
   searchSec.scrollIntoView({ behavior: "smooth" });
 });
@@ -176,14 +252,18 @@ function mapUrl(query) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
 }
 
-function showPlan(plan) {
-  document.getElementById("result-tags").textContent =
-    `${LABELS.time[selected.time]} × ${LABELS.theme[selected.theme]}`;
-  document.getElementById("result-title").textContent = plan.title;
-  document.getElementById("result-summary").textContent = plan.summary;
+function renderPlan(plan) {
+  const wrap = document.createElement("article");
+  wrap.className = "plan";
+  const h = document.createElement("h3");
+  h.className = "plan-title";
+  h.textContent = plan.title;
+  const sum = document.createElement("p");
+  sum.className = "result-summary";
+  sum.textContent = `${plan.start}:00〜${plan.end}:00｜${plan.summary}`;
+  const list = document.createElement("ol");
+  list.className = "timeline";
 
-  const list = document.getElementById("timeline");
-  list.innerHTML = "";
   plan.steps.forEach((step, i) => {
     const spot = SPOTS[step.spot];
     const next = plan.steps[i + 1];
@@ -202,7 +282,7 @@ function showPlan(plan) {
     photo.setAttribute("aria-hidden", "true");
     photo.textContent = "写真準備中";
 
-    const name = document.createElement("h3");
+    const name = document.createElement("h4");
     name.textContent = spot.name;
 
     const doing = document.createElement("p");
@@ -227,7 +307,6 @@ function showPlan(plan) {
 
     const move = document.createElement("p");
     move.className = "stop-move";
-    // 「どこからどこまで」の移動かが分かるように、次のスポット名を添える
     move.textContent = next
       ? `次の「${SPOTS[next.spot].name}」まで：${step.move}`
       : `このあと：${step.move}`;
@@ -237,6 +316,6 @@ function showPlan(plan) {
     list.append(li);
   });
 
-  resultSec.hidden = false;
-  resultSec.scrollIntoView({ behavior: "smooth" });
+  wrap.append(h, sum, list);
+  return wrap;
 }

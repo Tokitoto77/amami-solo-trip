@@ -13,7 +13,7 @@
       <a class="logo" href="#top">奄美ひとり旅<span>空き時間プラン</span></a>
       <nav class="menu" aria-label="メニュー">
         <a href="#about">このサイトについて</a>
-        <a href="#search">プランを探す</a>
+        <a href="#search">希望条件を入力</a>
         <a href="#notice">ご利用の注意</a>
       </nav>
     </div>
@@ -24,7 +24,7 @@
     <section class="hero">
       <p class="hero-place">奄美大島・名瀬</p>
       <h1>名瀬で半日あいたら。</h1>
-      <p class="hero-lead">車がなくても回れるプランを、<br>時間帯とやりたいことから提案します。</p>
+      <p class="hero-lead">空き時間・出発地・移動手段・やりたいことから、<br>車がなくても回れるプランを提案します。</p>
       <a class="btn btn-primary" href="#search">プランを探す</a>
       <!-- 背景は生成AIで作ったイメージ画像。実在の風景と誤解されないよう必ず表記する -->
       <p class="hero-credit">※背景はAIで生成したイメージ画像です。実際の名瀬の風景ではありません。</p>
@@ -46,47 +46,76 @@
         <div class="about-card">
           <h3>使い方</h3>
           <ol class="steps">
-            <li>時間帯（午前／午後）を選ぶ</li>
-            <li>やりたいことを選ぶ</li>
-            <li>「プランを見る」を押す</li>
+            <li>空いている時間・出発地・最後に着きたい場所・移動手段を選ぶ</li>
+            <li>希望する体験を選ぶ</li>
+            <li>「プランを見る」を押す（合うプランがなければ、変える条件を案内します）</li>
           </ol>
-          <p class="small">出発・帰着は名瀬中心部（中央通り周辺）、移動は徒歩・バス・タクシーが前提です。移動時間はおおよその目安で、現在地（GPS）は使いません。</p>
+          <p class="small">プランは名瀬中心部（中央通り周辺）発です。移動時間はおおよその目安で、現在地（GPS）は使いません。</p>
         </div>
       </div>
     </section>
 
-    <!-- 条件選択 -->
+    <!-- 希望条件入力（仕様書 機能①：開始・終了時刻、出発地、最後に到着したい場所、移動手段、希望する体験） -->
     <section id="search" class="section section-tint">
-      <h2>プランを探す</h2>
+      <h2>希望条件を入力する</h2>
       <form id="plan-form" class="plan-form" novalidate>
         <fieldset>
-          <legend>1. 時間帯</legend>
-          <div class="choices" data-group="time">
-            <button type="button" class="choice" data-value="am">午前<small>9:00〜13:00</small></button>
-            <button type="button" class="choice" data-value="pm">午後<small>13:00〜17:00</small></button>
+          <legend>1. 空いている時間（開始・終了時刻）</legend>
+          <div class="time-row">
+            <label>開始 <select id="start-time" name="start"><option value="">選ぶ</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option></select></label>
+            <span aria-hidden="true">〜</span>
+            <label>終了 <select id="end-time" name="end"><option value="">選ぶ</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option></select></label>
           </div>
+          <p class="small">プランは約4時間です（午前 9:00〜13:00／午後 13:00〜17:00）。</p>
         </fieldset>
         <fieldset>
-          <legend>2. やりたいこと</legend>
+          <legend>2. 出発地</legend>
+          <select id="from" name="from">
+            <option value="">選ぶ</option>
+            <option value="center">名瀬中心部（中央通り周辺・宿の多いエリア）</option>
+            <option value="other">名瀬中心部以外（空港・ほかの地域など）</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend>3. 最後に到着したい場所</legend>
+          <select id="to" name="to">
+            <option value="">選ぶ</option>
+            <option value="center">名瀬中心部（宿・バス乗り場に戻る）</option>
+            <option value="yanigo">屋仁川通り（そのまま夕食へ）</option>
+            <option value="any">どこでもよい</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend>4. 移動手段</legend>
+          <select id="mode" name="mode">
+            <option value="">選ぶ</option>
+            <option value="0">徒歩のみ</option>
+            <option value="1">徒歩＋路線バス</option>
+            <option value="2">徒歩＋路線バス＋タクシー</option>
+          </select>
+        </fieldset>
+        <fieldset>
+          <legend>5. 希望する体験</legend>
           <div class="choices" data-group="theme">
             <button type="button" class="choice" data-value="nature">海・自然</button>
             <button type="button" class="choice" data-value="culture">歴史・文化</button>
             <button type="button" class="choice" data-value="food">食・まち歩き</button>
           </div>
         </fieldset>
-        <p id="form-error" class="form-error" role="alert" hidden>時間帯とやりたいことを選んでください</p>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
         <button type="submit" class="btn btn-primary btn-wide">プランを見る</button>
       </form>
     </section>
 
-    <!-- 提案結果 -->
+    <!-- 提案結果（仕様書 機能②③） -->
     <section id="result" class="section" hidden>
       <div class="result-head">
         <p id="result-tags" class="result-tags"></p>
-        <h2 id="result-title"></h2>
+        <h2 id="result-title">提案結果</h2>
         <p id="result-summary" class="result-summary"></p>
       </div>
-      <ol id="timeline" class="timeline"></ol>
+      <div id="no-plan" class="no-plan" hidden></div>
+      <div id="plans"></div>
       <p class="result-note">時刻・営業時間・バスの時刻は目安です。お出かけ前に各施設の公式サイトで確認してください。</p>
       <button type="button" id="change-btn" class="btn btn-secondary btn-wide">条件を変える</button>
     </section>
