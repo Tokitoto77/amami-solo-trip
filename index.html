@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>奄美ひとり旅・空き時間プラン｜名瀬</title>
   <meta name="description" content="奄美大島・名瀬で半日の空き時間ができた、車なしの一人旅の人へ。時間帯とやりたいことを選ぶと、時刻順の観光プランを提案します。">
-  <link rel="stylesheet" href="style.css?v=20261216b">
+  <link rel="stylesheet" href="style.css?v=20261218a">
 </head>
 <body>
   <header class="site-header">
@@ -46,7 +46,7 @@
         <div class="about-card">
           <h3>使い方</h3>
           <ol class="steps">
-            <li>空いている時間・出発地・最後に着きたい場所・移動手段を選ぶ</li>
+            <li>開始時刻と使える時間（2〜4時間）、出発地・最後に着きたい場所・移動手段を選ぶ</li>
             <li>希望する体験を選ぶ</li>
             <li>「プランを見る」を押す（合うプランがなければ、変える条件を案内します）</li>
           </ol>
@@ -60,13 +60,12 @@
       <h2>希望条件を入力する</h2>
       <form id="plan-form" class="plan-form" novalidate>
         <fieldset>
-          <legend>1. 空いている時間（開始・終了時刻）</legend>
+          <legend>1. 空いている時間（開始時刻と使える時間）</legend>
           <div class="time-row">
-            <label>開始 <select id="start-time" name="start"><option value="">選ぶ</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option></select></label>
-            <span aria-hidden="true">〜</span>
-            <label>終了 <select id="end-time" name="end"><option value="">選ぶ</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option></select></label>
+            <label>開始 <select id="start-time" name="start"><option value="">選ぶ</option><option value="9">9:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option></select></label>
+            <label>使える時間 <select id="hours" name="hours"><option value="">選ぶ</option><option value="2">2時間</option><option value="3">3時間</option><option value="4">4時間</option></select></label>
           </div>
-          <p class="small">プランは約4時間です（午前 9:00〜13:00／午後 13:00〜17:00）。</p>
+          <p class="small">終了時刻は自動で計算します（<span id="end-preview">開始と使える時間を選ぶと表示</span>）。施設が閉まる17:00までに終わる組み合わせだけ選べます。</p>
         </fieldset>
         <fieldset>
           <legend>2. 出発地</legend>
@@ -137,6 +136,6 @@
     <p>このサイトは、サイバー大学「ITプロジェクトマネジメント演習」で制作した演習用サイトです。</p>
   </footer>
 
-  <script src="script.js?v=20261216b"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>

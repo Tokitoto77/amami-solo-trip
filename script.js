@@ -2,8 +2,8 @@
    奄美ひとり旅・空き時間プラン（名瀬）
    ---------------------------------------------------------
    ■ データを書き換える場所は、このファイルの上半分だけです。
-     1. SPOTS … スポットの紹介文と地図の検索語
-     2. PLANS … 6つのプラン（時間帯2 × やりたいこと3）
+     1. SPOTS   … スポットの紹介文と地図の検索語
+     2. COURSES … 登録済みモデルプラン（体験3 × 2・3・4時間、海・自然は徒歩版も）
    ■ 時刻・所要時間はすべて「目安」です（2026年12月時点）。
    ========================================================= */
 
@@ -60,78 +60,100 @@ const SPOTS = {
   }
 };
 
-/* ---------- 2. プラン（登録済みモデルプラン） ----------
-   start/end : 開始・終了の時刻（時）
-   from/to   : 出発地／最後に着く場所（center=名瀬中心部, yanigo=屋仁川通り）
-   mode      : 必要な移動手段（0=徒歩のみで可, 1=路線バスが必要, 2=タクシーが必要）
-   theme     : 体験の種類（nature / culture / food）
-   steps の各行：time=時刻, spot=SPOTSのキー, doing=過ごし方, move=次への移動（最後は帰着など）
+/* ---------- 2. コース（登録済みモデルプラン） ----------
+   体験（theme）× 使える時間（2・3・4時間）× 必要な移動手段（mode）ごとに登録。
+   開始時刻は利用者が選ぶので、各行は「開始から何分後か（at）」で持つ。
+   mode : 0=徒歩のみで回れる, 1=路線バスが必要
+   steps: at=開始から何分後, spot=SPOTSのキー, doing=過ごし方, move=次への移動
+   出発・帰着は名瀬中心部。屋仁川通りで終えたい場合は、最後に屋仁川通りを足す（中心部から徒歩数分）。
 */
-const PLANS = {
-  "am-nature": {
-    start: 9, end: 13, from: "center", to: "center", mode: 1, theme: "nature",
-    title: "午前の海さんぽ ― 海洋展示館と大浜の海",
-    summary: "約4時間｜バス＋徒歩",
+const COURSES = [
+  // ---- 海・自然（バスあり）：大浜海浜公園・海洋展示館 ----
+  { theme: "nature", mode: 1, hours: 2, title: "海洋展示館と大浜の海",
     steps: [
-      { time: "9:00",  spot: "center", doing: "中心部を出発", move: "バス約20分＋徒歩約15分" },
-      { time: "9:40",  spot: "ohama",  doing: "展示館で奄美の海の生き物を見て、浜辺を散歩", move: "徒歩＋バスで中心部へ（約40分）" },
-      { time: "12:10", spot: "keihan", doing: "中心部に戻って鶏飯の昼食", move: "13:00ごろ終了" }
-    ]
-  },
-  "am-culture": {
-    start: 9, end: 13, from: "center", to: "center", mode: 0, theme: "culture",
-    title: "午前の島学び ― 博物館からまち歩きへ",
-    summary: "約4時間｜徒歩＋タクシー",
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "バス約20分＋徒歩約15分" },
+      { at: 40,  spot: "ohama",  doing: "展示館で奄美の海の生き物を見て、浜辺を少し歩く", move: "徒歩＋バスで中心部へ（約40分）" }
+    ] },
+  { theme: "nature", mode: 1, hours: 3, title: "海洋展示館と大浜の海、街でひと休み",
     steps: [
-      { time: "9:00",  spot: "museum", doing: "開館直後に入館。島の自然と歴史をひととおり見る", move: "タクシーまたは徒歩で中心部へ（約15〜30分）" },
-      { time: "11:15", spot: "center", doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
-      { time: "12:00", spot: "keihan", doing: "鶏飯の昼食", move: "13:00ごろ終了" }
-    ]
-  },
-  "am-food": {
-    start: 9, end: 13, from: "center", to: "center", mode: 0, theme: "food",
-    title: "午前の味めぐり ― 市場と鶏飯",
-    summary: "約3時間半｜徒歩のみ",
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "バス約20分＋徒歩約15分" },
+      { at: 40,  spot: "ohama",  doing: "展示館と浜辺でゆっくり過ごす", move: "徒歩＋バスで中心部へ（約40分）" },
+      { at: 145, spot: "cafe",   doing: "中心部に戻ってカフェでひと休み", move: "中心部で終了" }
+    ] },
+  { theme: "nature", mode: 1, hours: 4, title: "海洋展示館からおがみ山へ",
     steps: [
-      { time: "9:30",  spot: "market",   doing: "市場をのぞいて、島の食材を見る", move: "徒歩約10分" },
-      { time: "10:45", spot: "center",   doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
-      { time: "11:45", spot: "keihan",   doing: "鶏飯の昼食", move: "徒歩数分" },
-      { time: "12:30", spot: "souvenir", doing: "おみやげ探し", move: "13:00ごろ終了" }
-    ]
-  },
-  "pm-nature": {
-    start: 13, end: 17, from: "center", to: "center", mode: 1, theme: "nature",
-    title: "午後の海と夕景 ― 海洋展示館からおがみ山へ",
-    summary: "約4時間｜バス＋徒歩",
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "バス約20分＋徒歩約15分" },
+      { at: 40,  spot: "ohama",  doing: "展示館と浜辺でゆっくり過ごす", move: "徒歩＋バスで中心部へ戻り、徒歩で上る（約50分）" },
+      { at: 190, spot: "ogami",  doing: "高台から名瀬の街と港を眺める", move: "徒歩約15分で中心部へ" }
+    ] },
+  // ---- 海・自然（徒歩のみ）：おがみ山公園 ----
+  { theme: "nature", mode: 0, hours: 2, title: "おがみ山から街と港を眺める",
+    tip: "徒歩だけで行ける自然スポットはおがみ山公園です。海辺まで行くなら、移動手段で「路線バス」を選んでください。",
     steps: [
-      { time: "13:00", spot: "center", doing: "中心部を出発", move: "バス約20分＋徒歩約15分" },
-      { time: "13:40", spot: "ohama",  doing: "展示館と浜辺でゆっくり過ごす", move: "徒歩＋バスで中心部へ戻り、徒歩で上る（約50分）" },
-      { time: "16:15", spot: "ogami",  doing: "高台から夕方の名瀬の街と港を眺める", move: "17:00ごろ中心部へ戻って終了" }
-    ]
-  },
-  "pm-culture": {
-    start: 13, end: 17, from: "center", to: "center", mode: 0, theme: "culture",
-    title: "午後の島学び ― 博物館から街を見渡す",
-    summary: "約4時間｜徒歩＋タクシー",
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "徒歩約15分" },
+      { at: 15,  spot: "ogami",  doing: "高台を散歩して、名瀬の街と港を見渡す", move: "徒歩約15分で中心部へ" },
+      { at: 75,  spot: "cafe",   doing: "カフェでひと休み", move: "中心部で終了" }
+    ] },
+  { theme: "nature", mode: 0, hours: 3, title: "おがみ山とまち歩き",
+    tip: "徒歩だけで行ける自然スポットはおがみ山公園です。海辺まで行くなら、移動手段で「路線バス」を選んでください。",
     steps: [
-      { time: "13:00", spot: "museum", doing: "島の自然と歴史を見る（最終入館16:30の情報あり）", move: "タクシーまたは徒歩で中心部へ（約15〜30分）" },
-      { time: "15:15", spot: "center", doing: "中央通り周辺をまち歩き", move: "徒歩約15分" },
-      { time: "16:15", spot: "ogami",  doing: "博物館で知った島の姿を、高台から見渡す", move: "17:00ごろ終了" }
-    ]
-  },
-  "pm-food": {
-    start: 13, end: 17, from: "center", to: "yanigo", mode: 0, theme: "food",
-    title: "午後の味めぐり ― 鶏飯から屋仁川通りへ",
-    summary: "約4時間｜徒歩のみ",
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "徒歩約15分" },
+      { at: 15,  spot: "ogami",  doing: "高台を散歩して、名瀬の街と港を見渡す", move: "徒歩約15分で中心部へ" },
+      { at: 90,  spot: "center", doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
+      { at: 135, spot: "cafe",   doing: "カフェでひと休み", move: "中心部で終了" }
+    ] },
+  { theme: "nature", mode: 0, hours: 4, title: "おがみ山とまち歩き、おみやげ探し",
+    tip: "徒歩だけで行ける自然スポットはおがみ山公園です。海辺まで行くなら、移動手段で「路線バス」を選んでください。",
     steps: [
-      { time: "13:00", spot: "keihan", doing: "少し遅めの昼食に鶏飯", move: "徒歩数分" },
-      { time: "14:00", spot: "center", doing: "中央通り周辺をまち歩き", move: "徒歩約10分" },
-      { time: "15:00", spot: "market", doing: "市場をのぞく（午後は閉まっている店もあります）", move: "徒歩約10分" },
-      { time: "16:00", spot: "cafe",   doing: "休憩しながら夕食の店を考える", move: "徒歩数分" },
-      { time: "16:45", spot: "yanigo", doing: "夕食の店の場所を確認して終了", move: "17:00ごろ終了" }
-    ]
-  }
-};
+      { at: 0,   spot: "center",   doing: "中心部を出発", move: "徒歩約15分" },
+      { at: 15,  spot: "ogami",    doing: "高台を散歩して、名瀬の街と港を見渡す", move: "徒歩約15分で中心部へ" },
+      { at: 105, spot: "center",   doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
+      { at: 150, spot: "cafe",     doing: "カフェでひと休み", move: "徒歩数分" },
+      { at: 200, spot: "souvenir", doing: "おみやげ探し", move: "中心部で終了" }
+    ] },
+  // ---- 歴史・文化（徒歩のみで可。タクシーを使えば移動が短くなる） ----
+  { theme: "culture", mode: 0, hours: 2, title: "奄美博物館で島を知る",
+    steps: [
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "タクシー約15分または徒歩約30分" },
+      { at: 30,  spot: "museum", doing: "島の自然と歴史をひととおり見る（最終入館16:30の情報あり）", move: "タクシー約15分または徒歩約30分で中心部へ" }
+    ] },
+  { theme: "culture", mode: 0, hours: 3, title: "博物館からまち歩きへ",
+    steps: [
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "タクシー約15分または徒歩約30分" },
+      { at: 30,  spot: "museum", doing: "島の自然と歴史をひととおり見る（最終入館16:30の情報あり）", move: "タクシー約15分または徒歩約30分で中心部へ" },
+      { at: 135, spot: "center", doing: "中央通り周辺をまち歩き", move: "中心部で終了" }
+    ] },
+  { theme: "culture", mode: 0, hours: 4, title: "博物館から街を見渡す",
+    steps: [
+      { at: 0,   spot: "center", doing: "中心部を出発", move: "タクシー約15分または徒歩約30分" },
+      { at: 30,  spot: "museum", doing: "島の自然と歴史をひととおり見る（最終入館16:30の情報あり）", move: "タクシー約15分または徒歩約30分で中心部へ" },
+      { at: 135, spot: "center", doing: "中央通り周辺をまち歩き", move: "徒歩約15分" },
+      { at: 190, spot: "ogami",  doing: "博物館で知った島の姿を、高台から見渡す", move: "徒歩約15分で中心部へ" }
+    ] },
+  // ---- 食・まち歩き（徒歩のみ） ----
+  { theme: "food", mode: 0, hours: 2, title: "市場と鶏飯",
+    steps: [
+      { at: 0,   spot: "market", doing: "市場をのぞいて、島の食材を見る（時間帯によっては閉まっている店もあります）", move: "徒歩約10分" },
+      { at: 60,  spot: "keihan", doing: "鶏飯を味わう", move: "中心部で終了" }
+    ] },
+  { theme: "food", mode: 0, hours: 3, title: "市場、まち歩き、鶏飯",
+    steps: [
+      { at: 0,   spot: "market",   doing: "市場をのぞいて、島の食材を見る（時間帯によっては閉まっている店もあります）", move: "徒歩約10分" },
+      { at: 50,  spot: "center",   doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
+      { at: 100, spot: "keihan",   doing: "鶏飯を味わう", move: "徒歩数分" },
+      { at: 150, spot: "souvenir", doing: "おみやげ探し", move: "中心部で終了" }
+    ] },
+  { theme: "food", mode: 0, hours: 4, title: "市場から鶏飯、カフェとおみやげまで",
+    steps: [
+      { at: 0,   spot: "market",   doing: "市場をのぞいて、島の食材を見る（時間帯によっては閉まっている店もあります）", move: "徒歩約10分" },
+      { at: 50,  spot: "center",   doing: "中央通り周辺をまち歩き", move: "徒歩数分" },
+      { at: 100, spot: "keihan",   doing: "鶏飯を味わう", move: "徒歩数分" },
+      { at: 160, spot: "cafe",     doing: "カフェでひと休み", move: "徒歩数分" },
+      { at: 205, spot: "souvenir", doing: "おみやげ探し", move: "中心部で終了" }
+    ] }
+];
+
+const CLOSE_HOUR = 17; // 施設が閉まる目安
 
 const LABELS = {
   theme: { nature: "海・自然", culture: "歴史・文化", food: "食・まち歩き" },
@@ -150,6 +172,24 @@ const searchSec = document.getElementById("search");
 const resultSec = document.getElementById("result");
 const $ = (id) => document.getElementById(id);
 
+const fmt = (min) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
+
+// 開始時刻に合わせて、17:00を超える「使える時間」を選べなくする
+function syncHours() {
+  const start = $("start-time").value === "" ? null : Number($("start-time").value);
+  const hoursSel = $("hours");
+  [...hoursSel.options].forEach((o) => {
+    if (!o.value) return;
+    o.disabled = start !== null && start + Number(o.value) > CLOSE_HOUR;
+  });
+  if (hoursSel.selectedOptions[0] && hoursSel.selectedOptions[0].disabled) hoursSel.value = "";
+  const h = hoursSel.value === "" ? null : Number(hoursSel.value);
+  $("end-preview").textContent =
+    start !== null && h !== null ? `${start}:00〜${start + h}:00` : "開始と使える時間を選ぶと表示";
+}
+$("start-time").addEventListener("change", syncHours);
+$("hours").addEventListener("change", syncHours);
+
 // 体験の選択ボタン（1つだけ選べる）
 document.querySelectorAll('.choices[data-group="theme"] .choice').forEach((btn, _, all) => {
   btn.setAttribute("aria-pressed", "false");
@@ -164,44 +204,59 @@ document.querySelectorAll('.choices[data-group="theme"] .choice').forEach((btn, 
 function readInput() {
   const v = {
     start: $("start-time").value === "" ? null : Number($("start-time").value),
-    end: $("end-time").value === "" ? null : Number($("end-time").value),
+    hours: $("hours").value === "" ? null : Number($("hours").value),
     from: $("from").value || null,
     to: $("to").value || null,
     mode: $("mode").value === "" ? null : Number($("mode").value),
     theme
   };
   const missing = [];
-  if (v.start === null || v.end === null) missing.push("開始・終了時刻");
+  if (v.start === null || v.hours === null) missing.push("開始時刻・使える時間");
   if (!v.from) missing.push("出発地");
   if (!v.to) missing.push("最後に到着したい場所");
   if (v.mode === null) missing.push("移動手段");
   if (!v.theme) missing.push("希望する体験");
   if (missing.length) return { error: `${missing.join("・")}を選んでください` };
-  if (v.end <= v.start) return { error: "終了時刻は開始時刻より後にしてください" };
+  if (v.start + v.hours > CLOSE_HOUR) return { error: `施設が閉まる${CLOSE_HOUR}:00までに終わるよう、開始時刻か使える時間を見直してください` };
   return { value: v };
 }
 
-// 登録済みモデルプランから、条件に合うものを探す
+// 登録済みコースから、条件に合うものを選んで時刻を当てはめる
 function findPlans(v) {
-  const reasons = new Set();
-  const hits = Object.values(PLANS).filter((p) => {
-    let ok = true;
-    if (p.theme !== v.theme) ok = false;
-    if (v.from !== p.from) { reasons.add("from"); ok = false; }
-    if (v.start > p.start || v.end < p.end) { if (p.theme === v.theme) reasons.add("time"); ok = false; }
-    if (v.to !== "any" && v.to !== p.to) { if (p.theme === v.theme) reasons.add("to"); ok = false; }
-    if (v.mode < p.mode) { if (p.theme === v.theme) reasons.add("mode"); ok = false; }
-    return ok;
-  });
-  return { hits, reasons };
+  if (v.from !== "center") return { hits: [], reasons: new Set(["from"]) };
+  // 使える移動手段の中で、いちばん行動範囲が広いコースを選ぶ
+  const cands = COURSES.filter((c) => c.theme === v.theme && c.hours === v.hours && c.mode <= v.mode)
+    .sort((a, b) => b.mode - a.mode);
+  if (!cands.length) return { hits: [], reasons: new Set(["mode"]) };
+  const c = cands[0];
+  const base = v.start * 60;
+  const endMin = base + c.hours * 60;
+  const steps = c.steps.map((st) => ({ ...st, time: fmt(base + st.at) }));
+  if (v.to === "yanigo") {
+    steps[steps.length - 1] = { ...steps[steps.length - 1], move: "徒歩数分" };
+    steps.push({ time: fmt(endMin - 10), spot: "yanigo", doing: "夕食の店の場所を確かめて終了", move: `${fmt(endMin)}ごろ終了` });
+  } else {
+    const last = steps[steps.length - 1];
+    const endText = last.move === "中心部で終了"
+      ? `${fmt(endMin)}ごろ中心部で終了`
+      : `${last.move}、${fmt(endMin)}ごろ終了`;
+    steps[steps.length - 1] = { ...last, move: endText };
+  }
+  return {
+    hits: [{
+      title: `${c.title}（${c.hours}時間）`,
+      start: v.start, end: v.start + c.hours,
+      summary: `${LABELS.mode[c.mode]}で回れます${c.tip ? "。" + c.tip : ""}`,
+      steps
+    }],
+    reasons: new Set()
+  };
 }
 
 // 条件に合うプランがないときの「条件変更の案内」（仕様書 機能②）
 const ADVICE = {
   from: "出発地：今は「名瀬中心部」発のプランだけを用意しています。中心部に着いてからご利用ください。",
-  time: "時間：プランは約4時間です。9:00〜13:00 か 13:00〜17:00 を含むように、開始・終了時刻を広げてください。",
-  to: "最後に到着したい場所：「どこでもよい」にすると見つかる場合があります。",
-  mode: "移動手段：「海・自然」のプランは路線バスを使います。「徒歩＋路線バス」以上を選んでください。"
+  mode: "移動手段：この体験は「徒歩＋路線バス」以上で回れます。"
 };
 
 form.addEventListener("submit", (e) => {
@@ -217,7 +272,7 @@ form.addEventListener("submit", (e) => {
   const { hits, reasons } = findPlans(v);
 
   $("result-tags").textContent =
-    `${v.start}:00〜${v.end}:00 × ${LABELS.theme[v.theme]} × ${LABELS.mode[v.mode]} × 着：${LABELS.to[v.to]}`;
+    `${v.start}:00〜${v.start + v.hours}:00 × ${LABELS.theme[v.theme]} × ${LABELS.mode[v.mode]} × 着：${LABELS.to[v.to]}`;
   const noPlan = $("no-plan");
   const plansBox = $("plans");
   plansBox.innerHTML = "";
@@ -226,7 +281,7 @@ form.addEventListener("submit", (e) => {
     $("result-summary").textContent = "条件に合うプランが見つかりませんでした。";
     noPlan.innerHTML = "<p><strong>次の条件を変えてみてください</strong></p>";
     const ul = document.createElement("ul");
-    (reasons.size ? [...reasons] : ["time"]).forEach((k) => {
+    [...reasons].forEach((k) => {
       const li = document.createElement("li");
       li.textContent = ADVICE[k];
       ul.append(li);
