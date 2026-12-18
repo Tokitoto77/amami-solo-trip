@@ -8,52 +8,62 @@
    ========================================================= */
 
 /* ---------- 1. スポット ----------
+   icon : スポットの種類を表す小さな絵（絵文字）
    name : 表示名
    desc : 1〜2行の紹介文（自分の言葉で書く。他サイトの文章を写さない）
    map  : Googleマップで検索する語（null なら地図リンクを出さない）
 */
 const SPOTS = {
   center: {
+    icon: "🏘️",
     name: "名瀬中心部（中央通り周辺）",
     desc: "名瀬のまちの中心。アーケードの商店街があり、プランの出発・帰着地点にしています。",
     map: "奄美市名瀬 中央通り"
   },
   ohama: {
+    icon: "🏖️",
     name: "大浜海浜公園・奄美海洋展示館",
     desc: "名瀬市街の西にある海辺の公園。展示館では奄美の海の生き物を見られます。",
     map: "奄美海洋展示館"
   },
   museum: {
+    icon: "🏛️",
     name: "奄美市立奄美博物館",
     desc: "奄美の自然・歴史・暮らしをまとめて知ることができる博物館。旅の最初に行くと島の見え方が変わります。",
     map: "奄美市立奄美博物館"
   },
   ogami: {
+    icon: "⛰️",
     name: "おがみ山公園",
     desc: "名瀬の市街地と港を見渡せる高台の公園。中心部から歩いて行けます。",
     map: "おがみ山公園 奄美市"
   },
   market: {
+    icon: "🐟",
     name: "末広市場・永田橋市場",
     desc: "昔ながらの雰囲気が残る名瀬の市場。営業している店は日によって変わります。",
     map: "末広市場 奄美市名瀬"
   },
   keihan: {
+    icon: "🍲",
     name: "鶏飯のお店",
     desc: "鶏飯（けいはん）は、ご飯に具をのせて鶏のスープをかける奄美の郷土料理。名瀬には食べられるお店がいくつかあります。",
     map: "鶏飯 奄美市名瀬"
   },
   yanigo: {
+    icon: "🏮",
     name: "屋仁川通り（やんご通り）",
     desc: "名瀬の飲食店が集まる通り。昼は静かで、夕方から夜ににぎわいます。",
     map: "屋仁川通り 奄美市"
   },
   souvenir: {
+    icon: "🎁",
     name: "おみやげ探し（中央通り周辺）",
     desc: "黒糖や島の特産品など、帰りの荷物に入るおみやげを探します。",
     map: null
   },
   cafe: {
+    icon: "☕",
     name: "カフェで休憩",
     desc: "歩き疲れたら一休み。次の行き先と夕食の場所を決める時間にします。",
     map: "カフェ 奄美市名瀬"
@@ -308,6 +318,31 @@ function mapUrl(query) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
 }
 
+// 移動の区間（時間の流れの線の上に、移動手段のアイコンを出す）
+const MOVE_ICONS = [["徒歩", "🚶", "徒歩"], ["バス", "🚌", "バス"], ["タクシー", "🚕", "タクシー"]];
+function renderLeg(moveText, nextName) {
+  const li = document.createElement("li");
+  li.className = nextName ? "leg" : "leg leg-end";
+  const badge = document.createElement("div");
+  badge.className = "leg-icons";
+  const found = MOVE_ICONS
+    .map(([word, icon, label]) => ({ pos: moveText.indexOf(word), icon, label }))
+    .filter((m) => m.pos >= 0)
+    .sort((a, b) => a.pos - b.pos);
+  if (!nextName) {
+    badge.textContent = "🏁";
+    badge.setAttribute("aria-label", "終了");
+  } else {
+    badge.textContent = found.length ? found.map((m) => m.icon).join("") : "➡️";
+    badge.setAttribute("aria-label", found.map((m) => m.label).join(moveText.includes("または") ? "または" : "と") || "移動");
+  }
+  const text = document.createElement("p");
+  text.className = "leg-text";
+  text.textContent = nextName ? `${moveText} → 「${nextName}」へ` : moveText;
+  li.append(badge, text);
+  return li;
+}
+
 function renderPlan(plan) {
   const wrap = document.createElement("article");
   wrap.className = "plan";
@@ -334,7 +369,11 @@ function renderPlan(plan) {
     body.className = "stop-body";
 
     const name = document.createElement("h4");
-    name.textContent = spot.name;
+    const ic = document.createElement("span");
+    ic.className = "spot-icon";
+    ic.setAttribute("aria-hidden", "true");
+    ic.textContent = spot.icon || "📍";
+    name.append(ic, spot.name);
 
     const doing = document.createElement("p");
     doing.className = "stop-doing";
@@ -356,15 +395,9 @@ function renderPlan(plan) {
       body.append(a);
     }
 
-    const move = document.createElement("p");
-    move.className = "stop-move";
-    move.textContent = next
-      ? `次の「${SPOTS[next.spot].name}」まで：${step.move}`
-      : `このあと：${step.move}`;
-    body.append(move);
-
     li.append(time, body);
     list.append(li);
+    list.append(renderLeg(step.move, next ? SPOTS[next.spot].name : null));
   });
 
   // テーマのイメージ画像（AI生成。特定のスポットの写真ではない）
