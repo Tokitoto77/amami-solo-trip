@@ -190,18 +190,32 @@ a { color: var(--sea); }
 .plan-image img { display: block; width: 100%; max-height: 260px; aspect-ratio: 21 / 9; object-fit: cover; border-radius: var(--radius); }
 .plan-image figcaption { font-size: .78rem; color: var(--muted, #667); margin-top: 6px; }
 
-/* 時間の流れ：スポットの絵と、移動手段のアイコン */
+/* 時間の流れ：スポットの絵と、目的地に向かって進む移動アイコン */
 .spot-icon { display: inline-block; margin-right: 6px; font-size: 1.15em; }
-.leg { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; margin: -8px 0 12px; position: relative; }
-.leg-icons {
-  justify-self: center; background: #fff; border: 2px solid var(--lagoon); border-radius: 999px;
-  min-width: 40px; height: 40px; padding: 0 8px; display: flex; align-items: center; justify-content: center;
-  font-size: 1.15rem; position: relative; z-index: 1; letter-spacing: 2px;
+.leg { display: grid; grid-template-columns: 64px 1fr; gap: 12px; margin: -8px 0 12px; }
+.leg-main { padding: 4px 0; }
+.leg-text { margin: 0 0 6px; font-size: .9rem; color: var(--sea-deep); font-weight: 700; }
+.leg-alt { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.leg-road { display: flex; align-items: center; gap: 8px; }
+.leg-track {
+  position: relative; flex: 1; height: 48px; min-width: 80px;
+  background: linear-gradient(90deg, var(--lagoon) 0 8px, transparent 8px 16px) left center / 16px 3px repeat-x;
 }
-.leg-text { margin: 0; font-size: .9rem; color: var(--sea-deep); font-weight: 700; }
-.leg-end .leg-icons { border-color: var(--accent); }
-.leg-end .leg-text { color: var(--muted); }
+.leg-dest {
+  flex: none; background: #fff; border: 2px solid var(--lagoon); border-radius: 999px;
+  padding: 4px 12px; font-size: .85rem; font-weight: 700; color: var(--sea-deep); white-space: nowrap;
+  max-width: 55%; overflow: hidden; text-overflow: ellipsis;
+}
+.leg-end .leg-dest { border-color: var(--accent); }
+.mover { position: absolute; top: 50%; left: 0; transform: translate(-50%, -62%); font-size: 2rem; line-height: 1; }
+.mover-inner { display: inline-block; transform: scaleX(-1); } /* 絵文字は左向きなので、目的地（右）を向かせる */
+.mover-walk .mover-inner { animation: teku .5s ease-in-out infinite alternate; }
+.mover-ride .mover-inner { animation: gata .25s linear infinite alternate; }
+@keyframes teku { from { transform: scaleX(-1) translateY(0) rotate(-6deg); } to { transform: scaleX(-1) translateY(-5px) rotate(6deg); } }
+@keyframes gata { from { transform: scaleX(-1) translateY(0); } to { transform: scaleX(-1) translateY(-1.5px); } }
+@media (prefers-reduced-motion: reduce) { .mover-inner { animation: none !important; } }
 @media (max-width: 560px) {
   .leg { grid-template-columns: 56px 1fr; gap: 10px; }
-  .leg-icons { min-width: 36px; height: 36px; font-size: 1rem; padding: 0 6px; }
+  .mover { font-size: 1.7rem; }
+  .leg-dest { font-size: .78rem; padding: 3px 10px; max-width: 45%; }
 }

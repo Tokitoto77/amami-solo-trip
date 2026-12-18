@@ -318,28 +318,97 @@ function mapUrl(query) {
   return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
 }
 
-// 移動の区間（時間の流れの線の上に、移動手段のアイコンを出す）
-const MOVE_ICONS = [["徒歩", "🚶", "徒歩"], ["バス", "🚌", "バス"], ["タクシー", "🚕", "タクシー"]];
-function renderLeg(moveText, nextName) {
+// 移動の区間：アイコンが道の上を、次の目的地に向かって進む
+const MOVE_ICONS = [["徒歩", "🚶", "walk", "徒歩"], ["バス", "🚌", "ride", "バス"], ["タクシー", "🚕", "ride", "タクシー"]];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function renderLeg(moveText, nextSpot) {
   const li = document.createElement("li");
-  li.className = nextName ? "leg" : "leg leg-end";
-  const badge = document.createElement("div");
-  badge.className = "leg-icons";
+  li.className = nextSpot ? "leg" : "leg leg-end";
+  const side = document.createElement("div"); // 左の時刻列（線だけ）
+  side.className = "leg-side";
+  const main = document.createElement("div");
+  main.className = "leg-main";
+
+  const label = document.createElement("p");
+  label.className = "leg-text";
+  label.textContent = moveText;
+
   const found = MOVE_ICONS
-    .map(([word, icon, label]) => ({ pos: moveText.indexOf(word), icon, label }))
+    .map(([word, icon, kind, name]) => ({ pos: moveText.indexOf(word), icon, kind, name }))
     .filter((m) => m.pos >= 0)
-    .sort((a, b) => a.pos - b.pos);
-  if (!nextName) {
-    badge.textContent = "🏁";
-    badge.setAttribute("aria-label", "終了");
-  } else {
-    badge.textContent = found.length ? found.map((m) => m.icon).join("") : "➡️";
-    badge.setAttribute("aria-label", found.map((m) => m.label).join(moveText.includes("または") ? "または" : "と") || "移動");
+    .sort((x, y) => x.pos - y.pos);
+
+  // 目的地の札（道の右端）
+  const dest = document.createElement("span");
+  dest.className = "leg-dest";
+  dest.textContent = nextSpot ? `${nextSpot.icon} ${nextSpot.name}` : "🏁 ゴール";
+
+  if (!found.length) {
+    main.append(label, dest);
+    li.append(side, main);
+    return li;
   }
-  const text = document.createElement("p");
-  text.className = "leg-text";
-  text.textContent = nextName ? `${moveText} → 「${nextName}」へ` : moveText;
-  li.append(badge, text);
+
+  const road = document.createElement("div");
+  road.className = "leg-road";
+  road.setAttribute("role", "img");
+  road.setAttribute("aria-label",
+    `${found.map((m) => m.name).join(moveText.includes("または") ? "または" : "と")}で${nextSpot ? nextSpot.name : "ゴール"}へ向かう`);
+  const track = document.createElement("div");
+  track.className = "leg-track";
+  road.append(track, dest);
+
+  // 「AまたはB」は選べる手段なので、どちらか1つ（最初の手段）を進ませ、もう一方は札で示す
+  const alt = moveText.includes("または");
+  const movers = alt ? [found[0]] : found;
+  if (alt && found[1]) {
+    const or = document.createElement("span");
+    or.className = "leg-alt";
+    or.textContent = `${found[1].icon} でも可`;
+    label.append(" ", or);
+  }
+
+  const els = movers.map((m) => {
+    const el = document.createElement("span");
+    el.className = `mover mover-${m.kind}`;
+    const inner = document.createElement("span");
+    inner.className = "mover-inner";
+    inner.textContent = m.icon;
+    el.append(inner);
+    track.append(el);
+    return el;
+  });
+
+  // 区間をいくつかに分け、乗り物ごとに順番に進ませる（徒歩はゆっくり、乗り物は速く）
+  const n = els.length;
+  const cycle = 4200 * n; // 1往復の時間（ミリ秒）
+  els.forEach((el, i) => {
+    const from = (i / n) * 100, to = ((i + 1) / n) * 100;
+    const t0 = i / n, t1 = (i + 1) / n;
+    if (reduceMotion) { el.style.left = `${(from + to) / 2}%`; el.style.opacity = 1; return; }
+    const kf = [];
+    if (t0 > 0) kf.push({ offset: 0, left: `${from}%`, opacity: 0 }, { offset: t0 - 0.001, left: `${from}%`, opacity: 0 });
+    kf.push({ offset: t0, left: `${from}%`, opacity: 1 });
+    kf.push({ offset: Math.max(t0, t1 - 0.04), left: `${to}%`, opacity: 1 });
+    kf.push({ offset: t1 === 1 ? 1 : t1, left: `${to}%`, opacity: t1 === 1 ? 0 : 0 });
+    if (t1 < 1) kf.push({ offset: 1, left: `${to}%`, opacity: 0 });
+    const anim = el.animate(kf, { duration: cycle, iterations: Infinity, easing: "linear" });
+    anim.pause();
+    el._anim = anim;
+  });
+  // 画面に見えているときだけ動かす
+  if (!reduceMotion && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => els.forEach((el) => (e.isIntersecting ? el._anim.play() : el._anim.pause())));
+    });
+    io.observe(road);
+  } else if (!reduceMotion) {
+    els.forEach((el) => el._anim.play());
+  }
+
+  main.append(label, road);
+  li.append(side, main);
   return li;
 }
 
@@ -397,7 +466,7 @@ function renderPlan(plan) {
 
     li.append(time, body);
     list.append(li);
-    list.append(renderLeg(step.move, next ? SPOTS[next.spot].name : null));
+    list.append(renderLeg(step.move, next ? SPOTS[next.spot] : null));
   });
 
   // テーマのイメージ画像（AI生成。特定のスポットの写真ではない）
