@@ -245,6 +245,7 @@ function findPlans(v) {
   return {
     hits: [{
       title: `${c.title}（${c.hours}時間）`,
+      theme: c.theme,
       start: v.start, end: v.start + c.hours,
       summary: `${LABELS.mode[c.mode]}で回れます${c.tip ? "。" + c.tip : ""}`,
       steps
@@ -332,11 +333,6 @@ function renderPlan(plan) {
     const body = document.createElement("div");
     body.className = "stop-body";
 
-    const photo = document.createElement("div");
-    photo.className = "stop-photo";
-    photo.setAttribute("aria-hidden", "true");
-    photo.textContent = "写真準備中";
-
     const name = document.createElement("h4");
     name.textContent = spot.name;
 
@@ -348,7 +344,7 @@ function renderPlan(plan) {
     desc.className = "stop-desc";
     desc.textContent = spot.desc;
 
-    body.append(photo, name, doing, desc);
+    body.append(name, doing, desc);
 
     if (spot.map) {
       const a = document.createElement("a");
@@ -371,6 +367,18 @@ function renderPlan(plan) {
     list.append(li);
   });
 
-  wrap.append(h, sum, list);
+  // テーマのイメージ画像（AI生成。特定のスポットの写真ではない）
+  const fig = document.createElement("figure");
+  fig.className = "plan-image";
+  const img = document.createElement("img");
+  img.src = `images/theme-${plan.theme}.jpg`;
+  img.alt = `${LABELS.theme[plan.theme]}のイメージ`;
+  img.loading = "lazy";
+  img.addEventListener("error", () => fig.remove()); // 画像がまだ無いときは何も出さない
+  const cap = document.createElement("figcaption");
+  cap.textContent = "※AIで生成したイメージ画像です。実際の施設・料理の写真ではありません。";
+  fig.append(img, cap);
+
+  wrap.append(fig, h, sum, list);
   return wrap;
 }

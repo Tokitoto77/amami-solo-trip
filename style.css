@@ -184,3 +184,8 @@ a { color: var(--sea); }
 .no-plan { background: #fff4e5; border: 1px solid #f0c98a; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
 .no-plan p { margin: 0 0 6px; }
 .no-plan ul { margin: 0; padding-left: 1.2em; }
+
+/* テーマのイメージ画像（AI生成） */
+.plan-image { margin: 0 0 16px; }
+.plan-image img { display: block; width: 100%; max-height: 260px; aspect-ratio: 21 / 9; object-fit: cover; border-radius: var(--radius); }
+.plan-image figcaption { font-size: .78rem; color: var(--muted, #667); margin-top: 6px; }
