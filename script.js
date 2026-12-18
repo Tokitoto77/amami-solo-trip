@@ -380,19 +380,28 @@ function renderLeg(moveText, nextSpot) {
     return el;
   });
 
-  // 区間をいくつかに分け、乗り物ごとに順番に進ませる（徒歩はゆっくり、乗り物は速く）
+  // 区間をいくつかに分け、手段ごとに順番に進ませる。
+  // 速さは手段ごとに変える：道の端から端まで進むのにかかる時間（ミリ秒）
+  const SPEED = { walk: 7000, ride: 1600 };
+  const PAUSE = 900; // 目的地に着いてから、また出発するまでの間
   const n = els.length;
-  const cycle = 4200 * n; // 1往復の時間（ミリ秒）
+  const durs = movers.map((m) => SPEED[m.kind] / n); // 各手段が自分の区間（1/n）を進む時間
+  const cycle = durs.reduce((x, y) => x + y, 0) + PAUSE;
+  let t = 0;
   els.forEach((el, i) => {
     const from = (i / n) * 100, to = ((i + 1) / n) * 100;
-    const t0 = i / n, t1 = (i + 1) / n;
     if (reduceMotion) { el.style.left = `${(from + to) / 2}%`; el.style.opacity = 1; return; }
+    const t0 = t / cycle;
+    t += durs[i];
+    const t1 = t / cycle;
+    const last = i === n - 1;
     const kf = [];
-    if (t0 > 0) kf.push({ offset: 0, left: `${from}%`, opacity: 0 }, { offset: t0 - 0.001, left: `${from}%`, opacity: 0 });
+    if (t0 > 0) kf.push({ offset: 0, left: `${from}%`, opacity: 0 }, { offset: t0 - 0.0001, left: `${from}%`, opacity: 0 });
     kf.push({ offset: t0, left: `${from}%`, opacity: 1 });
-    kf.push({ offset: Math.max(t0, t1 - 0.04), left: `${to}%`, opacity: 1 });
-    kf.push({ offset: t1 === 1 ? 1 : t1, left: `${to}%`, opacity: t1 === 1 ? 0 : 0 });
-    if (t1 < 1) kf.push({ offset: 1, left: `${to}%`, opacity: 0 });
+    kf.push({ offset: t1, left: `${to}%`, opacity: 1 });
+    // 最後の手段は目的地で少し止まる。途中の手段は次の手段に交代して消える
+    if (last) kf.push({ offset: 1, left: `${to}%`, opacity: 1 });
+    else kf.push({ offset: t1 + 0.0001, left: `${to}%`, opacity: 0 }, { offset: 1, left: `${to}%`, opacity: 0 });
     const anim = el.animate(kf, { duration: cycle, iterations: Infinity, easing: "linear" });
     anim.pause();
     el._anim = anim;
